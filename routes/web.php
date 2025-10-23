@@ -19,9 +19,10 @@ Route::middleware('auth')->group(function () {
     // Dashboard
     Route::get('/', function () {
         return redirect()->route('dashboard');
-    })->name('home'); 
-    
-    Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+    })->name('home');
+
+   Route::get('/dashboard', [TaskController::class, 'dashboard'])->name('dashboard');
+
 
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

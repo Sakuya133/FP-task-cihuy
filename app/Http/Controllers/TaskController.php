@@ -9,11 +9,55 @@ use Illuminate\Support\Facades\Auth;
 
 class TaskController extends Controller
 {
-    public function index()
-    {
-        $tasks = Task::where('creator_id', Auth::id())->with('category', 'assignedTo')->get();
-        return view('tasks.index', compact('tasks'));
+    public function index(Request $request){
+    $query = Task::where('creator_id', Auth::id())->with('category');
+
+    // 🔍 Search
+    if ($request->filled('search')) {
+        $query->where('title', 'like', '%' . $request->search . '%');
     }
+
+    // 🗂️ Filter by status
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    // 🏷️ Filter by category
+    if ($request->filled('category_id')) {
+        $query->where('category_id', $request->category_id);
+    }
+
+    $tasks = $query->get();
+    $categories = Category::all();
+
+    return view('tasks.index', compact('tasks', 'categories'));
+}
+
+    public function dashboard(Request $request)
+{
+    $query = Task::where('creator_id', Auth::id())->with('category');
+
+    // 🔍 Search by title
+    if ($request->filled('search')) {
+        $query->where('title', 'like', '%' . $request->search . '%');
+    }
+
+    // 🔘 Filter by status
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    // ⚙️ Filter by priority
+    if ($request->filled('priority')) {
+        $query->where('priority', $request->priority);
+    }
+
+    $tasks = $query->latest()->get();
+
+    return view('dashboard', compact('tasks'));
+}
+
+
 
     public function create()
     {
