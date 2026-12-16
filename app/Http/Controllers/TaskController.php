@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\User;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -123,6 +124,34 @@ class TaskController extends Controller
         return view('dashboard', compact(
             'total', 'statusCounts', 'priorityCounts', 'overdue', 'upcomingTasks', 'categoryCounts'
         ));
+    }
+
+    // laporan PDF, ikut filter yang sedang aktif
+    public function pdf(Request $request)
+    {
+        $tasks = $this->filterTasks($request)->orderBy('due_date')->get();
+
+        // total per status
+        $statusTotals = [
+            'Todo' => $tasks->where('status', 'todo')->count(),
+            'In progress' => $tasks->where('status', 'in_progress')->count(),
+            'Done' => $tasks->where('status', 'done')->count(),
+        ];
+
+        // periode diambil dari filter deadline
+        $period = 'Semua periode';
+        if ($request->filled('due_from') && $request->filled('due_to')) {
+            $period = $request->due_from . ' - ' . $request->due_to;
+        } elseif ($request->filled('due_from')) {
+            $period = 'From ' . $request->due_from;
+        } elseif ($request->filled('due_to')) {
+            $period = 'Until ' . $request->due_to;
+        }
+
+        $pdf = Pdf::loadView('reports.tasks', compact('tasks', 'statusTotals', 'period'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('task-report.pdf');
     }
 
     // form tambah task

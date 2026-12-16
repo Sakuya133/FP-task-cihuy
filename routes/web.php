@@ -29,6 +29,9 @@ Route::middleware('auth')->group(function () {
     // logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // laporan PDF
+    Route::get('/tasks/pdf', [TaskController::class, 'pdf'])->name('tasks.pdf');
+
     // CRUD task
     Route::resource('tasks', TaskController::class)->except('show');
 

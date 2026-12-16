@@ -6,9 +6,14 @@
 <div class="container mx-auto mt-8 font-mono">
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-bold text-gray-800">Task List</h1>
-        <a href="{{ route('tasks.create') }}"
-           class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md"> + New Task
-        </a>
+        <div class="flex flex-wrap gap-2">
+            {{-- PDF ikut filter yang aktif (query string) --}}
+            <a href="{{ route('tasks.pdf', request()->query()) }}"
+               class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md">Download PDF</a>
+            <a href="{{ route('tasks.create') }}"
+               class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md"> + New Task
+            </a>
+        </div>
     </div>
     {{-- cari, filter, dan urutkan --}}
     <form method="GET" action="{{ route('tasks.index') }}" class="flex flex-wrap items-end gap-3 mb-6">
