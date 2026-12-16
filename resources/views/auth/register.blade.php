@@ -12,20 +12,29 @@
 
 <div class="container mx-auto mt-11 max-w-md p-7 bg-white rounded-lg shadow-lg">
 
-  <form method="POST" action="{{ route('register') }}" >
+  {{-- pesan error --}}
+  @if ($errors->any())
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+      @foreach ($errors->all() as $error)
+        <p>{{ $error }}</p>
+      @endforeach
+    </div>
+  @endif
+
+  <form method="POST" action="{{ route('register') }}">
     @csrf
     <label class="font-mono text-lg" >Name</label><br>
     <input 
     class="border border-gray-300 
     rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 w-full" 
     type="text" 
-    name="name" required><br><br>
+    name="name" value="{{ old('name') }}" required><br><br>
 
     <label class="font-mono text-lg">Email</label><br>
     <input type="email"
     class="border border-gray-300 
     rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500 w-full"  
-    name="email" required
+    name="email" value="{{ old('email') }}" required
     ><br><br>
 
     <label class="font-mono text-lg">Password</label><br>

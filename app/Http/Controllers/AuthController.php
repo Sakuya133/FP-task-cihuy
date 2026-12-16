@@ -15,13 +15,13 @@ class AuthController extends Controller
         return view('auth.login'); // resources/views/auth/login.blade.php
     }
 
-    // register
+    // tampilkan form register
     public function showRegister()
     {
         return view('auth.register'); // resources/views/auth/register.blade.php
     }
 
-    // registrasi user baru
+    // register
     public function register(Request $request)
     {
         $request->validate([
