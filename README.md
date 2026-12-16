@@ -1,4 +1,123 @@
-# [Belajar Laravel & Blade](https://laravel.com/)
+# Task Manager
 
-<p> Pencet di atas wok</p>
+Aplikasi manajemen tugas untuk Final Project PBKK, dibuat dengan Laravel 12, Blade, Tailwind CSS 4, dan MySQL.
 
+## Fitur
+
+- Register, login, dan logout (login dibatasi 5 percobaan per menit)
+- Dua role: **admin** dan **user**
+- CRUD task, lengkap dengan assign ke user lain
+- CRUD kategori dan CRUD user (khusus admin)
+- Validasi input dengan Form Request
+- Dashboard statistik: total, per status, per prioritas, overdue, deadline 7 hari ke depan, dan grafik Chart.js
+- Cari judul/deskripsi, filter status, prioritas, kategori, dan rentang deadline, sort, serta pagination
+- Laporan PDF sesuai filter yang aktif
+- Tampilan responsif untuk desktop dan mobile
+
+## Hak Akses
+
+| Aksi | Admin | Pembuat task | Assignee |
+|---|---|---|---|
+| Lihat dan edit task | Semua task | Ya | Ya |
+| Hapus task | Semua task | Ya | Tidak |
+| Ganti assignee | Semua task | Ya | Tidak |
+| Kelola kategori dan user | Ya | Tidak | Tidak |
+
+Akses yang tidak sah mendapat halaman **403**.
+
+## ERD
+
+```mermaid
+erDiagram
+    USERS ||--o{ TASKS : "membuat (creator_id)"
+    USERS |o--o{ TASKS : "di-assign (assigned_to)"
+    CATEGORIES |o--o{ TASKS : "mengelompokkan (category_id)"
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        string role "admin / user"
+    }
+    CATEGORIES {
+        bigint id PK
+        string name
+        string description
+    }
+    TASKS {
+        bigint id PK
+        string title
+        text description
+        enum priority "low / medium / high"
+        enum status "todo / in_progress / done"
+        date due_date
+        bigint creator_id FK
+        bigint assigned_to FK
+        bigint category_id FK
+    }
+```
+
+## Menjalankan dengan Docker
+
+Yang dibutuhkan hanya Docker dan Docker Compose. Port 8000 dan 3306 harus kosong.
+
+```bash
+cp .env.example .env
+docker compose build
+docker compose run --rm app composer install
+docker compose run --rm app php artisan key:generate
+docker compose run --rm node          # build CSS dan JS
+docker compose up -d
+docker compose exec app php artisan migrate:fresh --seed
+```
+
+Buka http://localhost:8000.
+
+Perintah lain:
+
+```bash
+docker compose exec app php artisan test   # jalankan test
+docker compose run --rm node               # build ulang setelah ubah CSS/JS/view
+docker compose down                        # matikan
+```
+
+Container berjalan sebagai user dengan ID 1000. Kalau ID user kamu berbeda (cek dengan `id -u`), ubah baris `user:` di `docker-compose.yml`.
+
+## Menjalankan Manual (tanpa Docker)
+
+Yang dibutuhkan:
+
+- PHP 8.2 atau lebih baru, dengan extension `pdo_mysql`, `pdo_sqlite` (untuk test), `mbstring`, `dom`
+- Composer
+- Node.js 20.19 atau lebih baru
+- MySQL 8
+
+Langkahnya:
+
+1. Buat database: `CREATE DATABASE task_manager;`
+2. Salin env: `cp .env.example .env`, lalu sesuaikan `DB_USERNAME` dan `DB_PASSWORD`.
+3. Jalankan:
+
+```bash
+composer install
+php artisan key:generate
+php artisan migrate:fresh --seed
+npm ci
+npm run build
+php artisan serve
+```
+
+4. Test: `php artisan test` (memakai SQLite di memori, jadi database MySQL tidak tersentuh).
+
+## Akun Demo
+
+Dibuat oleh seeder. Password semua akun: `password`.
+
+| Role | Email |
+|---|---|
+| Admin | admin@example.com |
+| User | budi@example.com |
+| User | sari@example.com |
+
+Deadline data contoh dihitung dari tanggal saat seeder dijalankan. Jalankan `migrate:fresh --seed` sebelum demo supaya angka overdue dan 7 hari ke depan tetap masuk akal.
