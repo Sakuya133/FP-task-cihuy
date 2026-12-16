@@ -1,0 +1,48 @@
+services:
+  # aplikasi Laravel
+  app:
+    build: ./docker
+    user: "1000:1000"
+    command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    environment:
+      DB_HOST: db
+      HOME: /tmp
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # database MySQL
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: task_manager
+      MYSQL_ROOT_PASSWORD: secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # build CSS dan JS: docker compose run --rm node
+  node:
+    image: node:22
+    user: "1000:1000"
+    working_dir: /var/www/html
+    command: sh -c "npm install && npm run build"
+    volumes:
+      - .:/var/www/html
+    environment:
+      HOME: /tmp
+    profiles:
+      - tools
+
+volumes:
+  dbdata:
