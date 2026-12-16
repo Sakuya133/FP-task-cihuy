@@ -9,7 +9,7 @@ use App\Models\User;
 
 class AuthController extends Controller
 {
-    // login
+    // tampilkan form login
     public function showLogin()
     {
         return view('auth.login'); // resources/views/auth/login.blade.php
@@ -42,7 +42,7 @@ class AuthController extends Controller
         return redirect('/dashboard')->with('success', 'Registration successful!');
     }
 
-    // login user
+    // login
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -67,7 +67,7 @@ class AuthController extends Controller
      return view('dashboard', compact('tasks'));
     }
 
-    // Logout user
+    // logout
     public function logout(Request $request)
     {
         Auth::logout();
