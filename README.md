@@ -112,6 +112,50 @@ php artisan serve
 
 4. Test: `php artisan test` (memakai SQLite di memori, jadi database MySQL tidak tersentuh).
 
+## Deploy ke Server
+
+Butuh server Linux dengan Docker dan Docker Compose. Konfigurasinya terpisah di `docker-compose.prod.yml`.
+
+```bash
+git clone https://github.com/Sakuya133/FP-task-cihuy.git
+cd FP-task-cihuy
+cp .env.production.example .env.production
+chmod 600 .env.production
+```
+
+Isi `.env.production`:
+
+1. `DB_PASSWORD`, buat dengan `openssl rand -hex 24`.
+2. `APP_KEY`, buat dengan `echo "base64:$(openssl rand -base64 32)"`.
+3. Pilih opsi A (domain), B (IP saja), atau C (sudah ada reverse proxy). Untuk opsi A, DNS domain harus mengarah ke server dan port 80 serta 443 terbuka.
+
+Jalankan:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+docker compose -f docker-compose.prod.yml --env-file .env.production exec app php artisan migrate --force
+```
+
+Membuat admin pertama: daftar lewat halaman Register, lalu jadikan admin (ganti emailnya):
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production exec app \
+  php artisan tinker --execute="App\Models\User::where('email', 'kamu@contoh.com')->update(['role' => 'admin']);"
+```
+
+Catatan:
+
+- **Jangan jalankan seeder di server.** Akun demo memakai password yang tertulis di repo ini.
+- Halaman Register terbuka untuk siapa saja yang bisa mengakses server.
+- `APP_KEY` dan `DB_PASSWORD` jangan diganti setelah aplikasi dipakai.
+- Update versi: `git pull`, lalu ulangi dua perintah "Jalankan" di atas.
+- Backup database:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production exec -T db \
+  sh -c 'mysqldump --no-tablespaces -u task_manager -p"$MYSQL_PASSWORD" task_manager' > backup.sql
+```
+
 ## Akun Demo
 
 Dibuat oleh seeder. Password semua akun: `password`.
