@@ -79,12 +79,50 @@ class TaskController extends Controller
         return view('tasks.index', compact('tasks', 'categories', 'sort', 'direction'));
     }
 
-    // halaman dashboard
-    public function dashboard(Request $request)
+    // dashboard statistik
+    public function dashboard()
     {
-        $tasks = $this->filterTasks($request)->latest()->get();
+        // tanpa filter: admin dapat semua task, user dapat task miliknya
+        $query = $this->filterTasks(new Request());
 
-        return view('dashboard', compact('tasks'));
+        $today = today()->toDateString();
+        $nextWeek = today()->addDays(7)->toDateString();
+
+        // total, per status, dan per prioritas
+        $total = (clone $query)->count();
+
+        $statusCounts = [
+            'Todo' => (clone $query)->where('status', 'todo')->count(),
+            'In Progress' => (clone $query)->where('status', 'in_progress')->count(),
+            'Done' => (clone $query)->where('status', 'done')->count(),
+        ];
+
+        $priorityCounts = [
+            'Low' => (clone $query)->where('priority', 'low')->count(),
+            'Medium' => (clone $query)->where('priority', 'medium')->count(),
+            'High' => (clone $query)->where('priority', 'high')->count(),
+        ];
+
+        // overdue: deadline sudah lewat dan belum selesai
+        $overdue = (clone $query)->where('status', '!=', 'done')->whereDate('due_date', '<', $today)->count();
+
+        // deadline 7 hari ke depan yang belum selesai
+        $upcomingTasks = (clone $query)->where('status', '!=', 'done')
+            ->whereDate('due_date', '>=', $today)
+            ->whereDate('due_date', '<=', $nextWeek)
+            ->orderBy('due_date')
+            ->get();
+
+        // data grafik: jumlah task per kategori
+        $categoryCounts = [];
+        foreach (Category::orderBy('name')->get() as $category) {
+            $categoryCounts[$category->name] = (clone $query)->where('category_id', $category->id)->count();
+        }
+        $categoryCounts['No category'] = (clone $query)->whereNull('category_id')->count();
+
+        return view('dashboard', compact(
+            'total', 'statusCounts', 'priorityCounts', 'overdue', 'upcomingTasks', 'categoryCounts'
+        ));
     }
 
     // form tambah task
