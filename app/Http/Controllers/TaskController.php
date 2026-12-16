@@ -12,71 +12,80 @@ use Illuminate\Support\Facades\Auth;
 
 class TaskController extends Controller
 {
-    // ambil daftar task + filter
-    public function index(Request $request){
-    $query = Task::with('category', 'creator', 'assignedTo');
+    // ambil data task + filter
+    private function filterTasks(Request $request)
+    {
+        $query = Task::with('category', 'creator', 'assignedTo');
 
-    // user biasa cuma lihat task buatannya atau yang di-assign ke dia
-    if (Auth::user()->role != 'admin') {
-        $query->where(function ($q) {
-            $q->where('creator_id', Auth::id())->orWhere('assigned_to', Auth::id());
-        });
+        // user biasa cuma lihat task buatannya atau yang di-assign ke dia
+        if (Auth::user()->role != 'admin') {
+            $query->where(function ($q) {
+                $q->where('creator_id', Auth::id())->orWhere('assigned_to', Auth::id());
+            });
+        }
+
+        // cari di judul atau deskripsi
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('title', 'like', '%' . $request->search . '%')
+                    ->orWhere('description', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        // filter status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // filter prioritas
+        if ($request->filled('priority')) {
+            $query->where('priority', $request->priority);
+        }
+
+        // filter kategori
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        // filter rentang deadline
+        if ($request->filled('due_from')) {
+            $query->whereDate('due_date', '>=', $request->due_from);
+        }
+        if ($request->filled('due_to')) {
+            $query->whereDate('due_date', '<=', $request->due_to);
+        }
+
+        return $query;
     }
 
-    // 🔍 Search
-    if ($request->filled('search')) {
-        $query->where('title', 'like', '%' . $request->search . '%');
+    // daftar task
+    public function index(Request $request)
+    {
+        // urutan: cuma kolom ini yang boleh dipakai
+        $sort = 'created_at';
+        if (in_array($request->sort, ['title', 'priority', 'status', 'due_date', 'created_at'])) {
+            $sort = $request->sort;
+        }
+        $direction = $request->direction == 'asc' ? 'asc' : 'desc';
+
+        $tasks = $this->filterTasks($request)
+            ->orderBy($sort, $direction)
+            ->orderBy('id', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        $categories = Category::all();
+
+        return view('tasks.index', compact('tasks', 'categories', 'sort', 'direction'));
     }
-
-    // 🗂️ Filter by status
-    if ($request->filled('status')) {
-        $query->where('status', $request->status);
-    }
-
-    // 🏷️ Filter by category
-    if ($request->filled('category_id')) {
-        $query->where('category_id', $request->category_id);
-    }
-
-    $tasks = $query->get();
-    $categories = Category::all();
-
-    return view('tasks.index', compact('tasks', 'categories'));
-}
 
     // halaman dashboard
     public function dashboard(Request $request)
-{
-    $query = Task::with('category');
+    {
+        $tasks = $this->filterTasks($request)->latest()->get();
 
-    // user biasa cuma lihat task buatannya atau yang di-assign ke dia
-    if (Auth::user()->role != 'admin') {
-        $query->where(function ($q) {
-            $q->where('creator_id', Auth::id())->orWhere('assigned_to', Auth::id());
-        });
+        return view('dashboard', compact('tasks'));
     }
-
-    // 🔍 Search by title
-    if ($request->filled('search')) {
-        $query->where('title', 'like', '%' . $request->search . '%');
-    }
-
-    // 🔘 Filter by status
-    if ($request->filled('status')) {
-        $query->where('status', $request->status);
-    }
-
-    // ⚙️ Filter by priority
-    if ($request->filled('priority')) {
-        $query->where('priority', $request->priority);
-    }
-
-    $tasks = $query->latest()->get();
-
-    return view('dashboard', compact('tasks'));
-}
-
-
 
     // form tambah task
     public function create()
