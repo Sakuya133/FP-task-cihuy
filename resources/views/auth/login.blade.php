@@ -17,14 +17,7 @@
     <p class="mb-4 text-green-700">{{ session('status') }}</p>
   @endif
 
-  {{-- pesan error --}}
-  @if ($errors->any())
-    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-      @foreach ($errors->all() as $error)
-        <p>{{ $error }}</p>
-      @endforeach
-    </div>
-  @endif
+  @include('partials.errors')
 
   <form method="POST" action="{{ route('login') }}">
     @csrf

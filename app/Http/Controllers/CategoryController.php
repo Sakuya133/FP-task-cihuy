@@ -3,46 +3,45 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 
 class CategoryController extends Controller
 {
+    // daftar kategori
     public function index()
     {
         $categories = Category::all();
         return view('categories.index', compact('categories'));
     }
 
+    // form tambah kategori
     public function create()
     {
         return view('categories.create');
     }
 
-    public function store(Request $request)
+    // simpan kategori
+    public function store(StoreCategoryRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        Category::create($request->only(['name', 'description']));
+        Category::create($request->validated());
         return redirect()->route('categories.index')->with('success', 'Category created successfully.');
     }
 
+    // form edit kategori
     public function edit(Category $category)
     {
         return view('categories.edit', compact('category'));
     }
 
-    public function update(Request $request, Category $category)
+    // update kategori
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        $category->update($request->only(['name', 'description']));
+        $category->update($request->validated());
         return redirect()->route('categories.index')->with('success', 'Category updated successfully.');
     }
 
+    // hapus kategori
     public function destroy(Category $category)
     {
         $category->delete();

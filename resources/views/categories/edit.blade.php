@@ -3,6 +3,7 @@
 @section('content')
 <div class="container font-mono">
     <h2>Edit Category</h2>
+    @include('partials.errors')
     <form action="{{ route('categories.update', $category->id) }}" method="POST">
         @csrf
         @method('PUT')

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use App\Models\Category;
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -41,6 +43,7 @@ class TaskController extends Controller
     return view('tasks.index', compact('tasks', 'categories'));
 }
 
+    // halaman dashboard
     public function dashboard(Request $request)
 {
     $query = Task::with('category');
@@ -74,33 +77,26 @@ class TaskController extends Controller
 
 
 
+    // form tambah task
     public function create()
     {
         $categories = Category::all();
         return view('tasks.create', compact('categories'));
     }
 
-    public function store(Request $request)
+    // simpan task
+    public function store(StoreTaskRequest $request)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'priority' => 'required|in:low,medium,high',
-        ]);
+        $data = $request->validated();
+        $data['status'] = 'todo';
+        $data['creator_id'] = Auth::id();
 
-        Task::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'priority' => $request->priority,
-            'status' => 'todo',
-            'due_date' => $request->due_date,
-            'creator_id' => Auth::id(),
-            'assigned_to' => $request->assigned_to,
-            'category_id' => $request->category_id,
-        ]);
+        Task::create($data);
 
         return redirect()->route('tasks.index')->with('success', 'Task created successfully!');
     }
 
+    // form edit task
     public function edit($id)
     {
         $task = Task::findOrFail($id);
@@ -114,19 +110,17 @@ class TaskController extends Controller
         return view('tasks.edit', compact('task', 'categories'));
     }
 
-    public function update(Request $request, $id)
+    // update task
+    public function update(UpdateTaskRequest $request, $id)
     {
+        // hak akses sudah dicek di UpdateTaskRequest
         $task = Task::findOrFail($id);
+        $task->update($request->validated());
 
-        // cek apakah task ini punya user yang login (pembuat, assignee, atau admin)
-        if ($task->creator_id != auth()->id() && $task->assigned_to != auth()->id() && auth()->user()->role != 'admin') {
-            abort(403);
-        }
-
-        $task->update($request->only('title', 'description', 'priority', 'status', 'due_date', 'category_id'));
         return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }
 
+    // hapus task
     public function destroy($id)
     {
         $task = Task::findOrFail($id);
