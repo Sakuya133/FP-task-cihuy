@@ -156,6 +156,23 @@ docker compose -f docker-compose.prod.yml --env-file .env.production exec -T db 
   sh -c 'mysqldump --no-tablespaces -u task_manager -p"$MYSQL_PASSWORD" task_manager' > backup.sql
 ```
 
+## Test Bareng Teman (Cloudflare Quick Tunnel)
+
+Membuat link publik sementara tanpa akun Cloudflare dan tanpa buka port. Siapkan `.env.production` seperti di bagian deploy, dengan `COMPOSE_PROFILES=` (kosong), `APP_URL=http://localhost:8080`, dan `SESSION_SECURE_COOKIE=true`. Lalu:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production --profile tunnel up -d --build
+docker compose -f docker-compose.prod.yml --env-file .env.production logs tunnel | grep trycloudflare.com
+```
+
+Matikan setelah selesai:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production --profile tunnel down
+```
+
+Link berubah setiap kali tunnel dinyalakan ulang. Siapa pun yang tahu link-nya bisa membuka aplikasi.
+
 ## Akun Demo
 
 Dibuat oleh seeder. Password semua akun: `password`.

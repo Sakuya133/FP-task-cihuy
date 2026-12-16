@@ -64,6 +64,16 @@ services:
     depends_on:
       - app
 
+  # link publik sementara lewat Cloudflare (opsional, untuk test bareng teman)
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles:
+      - tunnel
+    command: tunnel --no-autoupdate --url http://app:80
+    depends_on:
+      - app
+
 volumes:
   dbdata:
   caddy_data:
