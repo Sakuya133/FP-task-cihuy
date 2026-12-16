@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use App\Models\Category;
+use App\Models\User;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ class TaskController extends Controller
 {
     // ambil daftar task + filter
     public function index(Request $request){
-    $query = Task::with('category');
+    $query = Task::with('category', 'creator', 'assignedTo');
 
     // user biasa cuma lihat task buatannya atau yang di-assign ke dia
     if (Auth::user()->role != 'admin') {
@@ -81,7 +82,8 @@ class TaskController extends Controller
     public function create()
     {
         $categories = Category::all();
-        return view('tasks.create', compact('categories'));
+        $users = User::orderBy('name')->get();
+        return view('tasks.create', compact('categories', 'users'));
     }
 
     // simpan task
@@ -107,7 +109,8 @@ class TaskController extends Controller
         }
 
         $categories = Category::all();
-        return view('tasks.edit', compact('task', 'categories'));
+        $users = User::orderBy('name')->get();
+        return view('tasks.edit', compact('task', 'categories', 'users'));
     }
 
     // update task
@@ -115,7 +118,14 @@ class TaskController extends Controller
     {
         // hak akses sudah dicek di UpdateTaskRequest
         $task = Task::findOrFail($id);
-        $task->update($request->validated());
+        $data = $request->validated();
+
+        // yang boleh ganti assignee cuma pembuat task atau admin
+        if ($task->creator_id != auth()->id() && auth()->user()->role != 'admin') {
+            unset($data['assigned_to']);
+        }
+
+        $task->update($data);
 
         return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }

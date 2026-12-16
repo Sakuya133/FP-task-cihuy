@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\UserController;
 
+// untuk auth (hanya untuk yang belum login)
 Route::middleware('guest')->group(function () {
     // login (maksimal 5 kali coba per menit)
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -15,17 +17,24 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
+// harus login
 Route::middleware('auth')->group(function () {
-    // Dashboard
+    // dashboard
     Route::get('/', function () {
         return redirect()->route('dashboard');
     })->name('home');
 
-   Route::get('/dashboard', [TaskController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [TaskController::class, 'dashboard'])->name('dashboard');
 
-
-    // Logout
+    // logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::resource('tasks', TaskController::class);
-    Route::resource('categories', CategoryController::class);
+
+    // CRUD task
+    Route::resource('tasks', TaskController::class)->except('show');
+
+    // khusus admin: CRUD kategori dan user
+    Route::middleware('admin')->group(function () {
+        Route::resource('categories', CategoryController::class)->except('show');
+        Route::resource('users', UserController::class)->except('show');
+    });
 });

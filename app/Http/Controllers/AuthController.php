@@ -55,13 +55,6 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    // dashboard 
-    public function dashboard()
-    {
-        $tasks = \App\Models\Task::with('category', 'creator')->get();
-     return view('dashboard', compact('tasks'));
-    }
-
     // logout
     public function logout(Request $request)
     {

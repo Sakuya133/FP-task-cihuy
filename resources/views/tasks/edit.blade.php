@@ -64,6 +64,19 @@
             </div>
         </div>
 
+        {{-- assignee cuma bisa diganti pembuat task atau admin --}}
+        @if($task->creator_id == auth()->id() || auth()->user()->role == 'admin')
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2">Assign To</label>
+            <select name="assigned_to" class="shadow border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                <option value="">-- Nobody --</option>
+                @foreach($users as $user)
+                    <option value="{{ $user->id }}" {{ old('assigned_to', $task->assigned_to) == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        @endif
+
         <div class="flex items-center justify-end space-x-3 mt-6">
             <a href="{{ route('tasks.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">Cancel</a>
             <button class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">

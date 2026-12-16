@@ -12,11 +12,6 @@
         </a>
     </div>
 
-    @if(session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
-            {{ session('success') }}
-        </div>
-    @endif
 
     <div class="bg-white rounded-lg shadow overflow-x-auto">
         <table class="min-w-full table-auto border-collapse">
@@ -46,9 +41,10 @@
                             <form action="{{ route('categories.destroy', $category->id) }}" method="POST" class="inline">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" 
+                                {{-- nama ditaruh di data-name supaya aman dari XSS --}}
+                                <button type="submit" data-name="{{ $category->name }}"
                                     class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-3 py-1 rounded-md" 
-                                    onclick="return confirm('Are you sure you want to delete the category: {{ $category->name }}?')">
+                                    onclick="return confirm('Are you sure you want to delete the category: ' + this.dataset.name + '?')">
                                     Delete
                                 </button>
                             </form>

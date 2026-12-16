@@ -46,11 +46,6 @@
     </form>
 
 
-    @if(session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
-            {{ session('success') }}
-        </div>
-    @endif
 
     <div class="bg-white rounded-lg shadow overflow-x-auto">
         <table class="min-w-full table-auto border-collapse">
@@ -61,6 +56,8 @@
                     <th class="px-4 py-2 text-left">Status</th>
                     <th class="px-4 py-2 text-left">Due</th>
                     <th class="px-4 py-2 text-left">Category</th>
+                    <th class="px-4 py-2 text-left">Creator</th>
+                    <th class="px-4 py-2 text-left">Assigned To</th>
                     <th class="px-4 py-2 text-center">Actions</th>
                 </tr>
             </thead>
@@ -72,6 +69,8 @@
                         <td class="px-4 py-2">{{ ucfirst(str_replace('_', ' ', $task->status)) }}</td>
                         <td class="px-4 py-2">{{ $task->due_date ?? '-' }}</td>
                         <td class="px-4 py-2">{{ $task->category->name ?? '-' }}</td>
+                        <td class="px-4 py-2">{{ $task->creator->name }}</td>
+                        <td class="px-4 py-2">{{ $task->assignedTo->name ?? '-' }}</td>
                         <td class="px-4 py-2 text-center">
                             <a href="{{ route('tasks.edit', $task->id) }}" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-semibold px-3 py-1 rounded-md mr-1">Edit</a>
 
@@ -88,7 +87,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-4 text-center text-gray-500">No tasks yet.</td></tr>
+                    <tr><td colspan="8" class="px-4 py-4 text-center text-gray-500">No tasks yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
