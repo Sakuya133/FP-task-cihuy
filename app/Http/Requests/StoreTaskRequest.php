@@ -16,11 +16,11 @@ class StoreTaskRequest extends FormRequest
     {
         return [
             'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
             'priority' => 'required|in:low,medium,high',
-            'due_date' => 'nullable|date',
-            'category_id' => 'nullable|exists:categories,id',
-            'assigned_to' => 'nullable|exists:users,id',
+            'due_date' => 'nullable|date_format:Y-m-d',
+            'category_id' => 'nullable|integer|exists:categories,id',
+            'assigned_to' => 'nullable|integer|exists:users,id',
         ];
     }
 }

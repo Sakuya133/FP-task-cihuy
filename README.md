@@ -4,7 +4,7 @@ Aplikasi manajemen tugas untuk Final Project PBKK, dibuat dengan Laravel 12, Bla
 
 ## Fitur
 
-- Register, login, dan logout (login dibatasi 5 percobaan per menit)
+- Register, login, dan logout (login dan register dibatasi 5 percobaan per menit, password minimal 8 karakter)
 - Dua role: **admin** dan **user**
 - CRUD task, lengkap dengan assign ke user lain
 - CRUD kategori dan CRUD user (khusus admin)
@@ -72,7 +72,9 @@ docker compose up -d
 docker compose exec app php artisan migrate:fresh --seed
 ```
 
-Buka http://localhost:8000.
+Buka http://localhost:8000. Port aplikasi dan database hanya bisa diakses dari komputer itu sendiri.
+
+Konfigurasi ini untuk development. Kalau di-hosting, set `APP_ENV=production` dan `APP_DEBUG=false`, ganti password database, pakai HTTPS dengan `SESSION_SECURE_COOKIE=true`, dan jangan jalankan seeder akun demo.
 
 Perintah lain:
 

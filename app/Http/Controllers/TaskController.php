@@ -16,6 +16,16 @@ class TaskController extends Controller
     // ambil data task + filter
     private function filterTasks(Request $request)
     {
+        // tolak input filter yang aneh, misal ?search[]=x
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+            'status' => 'nullable|string',
+            'priority' => 'nullable|string',
+            'category_id' => 'nullable|integer',
+            'due_from' => 'nullable|date_format:Y-m-d',
+            'due_to' => 'nullable|date_format:Y-m-d',
+        ]);
+
         $query = Task::with('category', 'creator', 'assignedTo');
 
         // user biasa cuma lihat task buatannya atau yang di-assign ke dia

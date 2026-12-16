@@ -5,7 +5,7 @@ services:
     user: "1000:1000"
     command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000" # cuma bisa dibuka dari komputer ini
     volumes:
       - .:/var/www/html
     environment:
@@ -22,7 +22,7 @@ services:
       MYSQL_DATABASE: task_manager
       MYSQL_ROOT_PASSWORD: secret
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306" # database tidak terbuka ke jaringan
     volumes:
       - dbdata:/var/lib/mysql
     healthcheck:
