@@ -9,8 +9,16 @@ use Illuminate\Support\Facades\Auth;
 
 class TaskController extends Controller
 {
+    // ambil daftar task + filter
     public function index(Request $request){
-    $query = Task::where('creator_id', Auth::id())->with('category');
+    $query = Task::with('category');
+
+    // user biasa cuma lihat task buatannya atau yang di-assign ke dia
+    if (Auth::user()->role != 'admin') {
+        $query->where(function ($q) {
+            $q->where('creator_id', Auth::id())->orWhere('assigned_to', Auth::id());
+        });
+    }
 
     // 🔍 Search
     if ($request->filled('search')) {
@@ -35,7 +43,14 @@ class TaskController extends Controller
 
     public function dashboard(Request $request)
 {
-    $query = Task::where('creator_id', Auth::id())->with('category');
+    $query = Task::with('category');
+
+    // user biasa cuma lihat task buatannya atau yang di-assign ke dia
+    if (Auth::user()->role != 'admin') {
+        $query->where(function ($q) {
+            $q->where('creator_id', Auth::id())->orWhere('assigned_to', Auth::id());
+        });
+    }
 
     // 🔍 Search by title
     if ($request->filled('search')) {
@@ -89,6 +104,12 @@ class TaskController extends Controller
     public function edit($id)
     {
         $task = Task::findOrFail($id);
+
+        // cek apakah task ini punya user yang login (pembuat, assignee, atau admin)
+        if ($task->creator_id != auth()->id() && $task->assigned_to != auth()->id() && auth()->user()->role != 'admin') {
+            abort(403);
+        }
+
         $categories = Category::all();
         return view('tasks.edit', compact('task', 'categories'));
     }
@@ -96,13 +117,26 @@ class TaskController extends Controller
     public function update(Request $request, $id)
     {
         $task = Task::findOrFail($id);
+
+        // cek apakah task ini punya user yang login (pembuat, assignee, atau admin)
+        if ($task->creator_id != auth()->id() && $task->assigned_to != auth()->id() && auth()->user()->role != 'admin') {
+            abort(403);
+        }
+
         $task->update($request->only('title', 'description', 'priority', 'status', 'due_date', 'category_id'));
         return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }
 
     public function destroy($id)
     {
-        Task::findOrFail($id)->delete();
+        $task = Task::findOrFail($id);
+
+        // hapus cuma boleh pembuat task atau admin
+        if ($task->creator_id != auth()->id() && auth()->user()->role != 'admin') {
+            abort(403);
+        }
+
+        $task->delete();
         return redirect()->route('tasks.index')->with('success', 'Task deleted successfully!');
     }
 }

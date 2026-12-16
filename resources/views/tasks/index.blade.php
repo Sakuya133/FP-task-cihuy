@@ -75,6 +75,7 @@
                         <td class="px-4 py-2 text-center">
                             <a href="{{ route('tasks.edit', $task->id) }}" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-semibold px-3 py-1 rounded-md mr-1">Edit</a>
 
+                            @if($task->creator_id == auth()->id() || auth()->user()->role == 'admin')
                             <form action="{{ route('tasks.destroy', $task->id) }}" method="POST" class="inline">
                                 @csrf @method('DELETE')
                                 <button type="submit"
@@ -83,6 +84,7 @@
                                     Delete
                                 </button>
                             </form>
+                            @endif
                         </td>
                     </tr>
                 @empty
