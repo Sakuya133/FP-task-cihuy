@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container mx-auto mt-8 font-mono">
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
         <h1 class="text-3xl font-bold text-gray-800">Category List</h1>
         <a href="{{ route('categories.create') }}"
            class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md">
@@ -14,7 +14,7 @@
 
 
     <div class="bg-white rounded-lg shadow overflow-x-auto">
-        <table class="min-w-full table-auto border-collapse">
+        <table class="card-table min-w-full table-auto border-collapse">
             <thead class="bg-gray-200 text-gray-700">
                 <tr>
                     <th class="px-4 py-3 text-left">ID</th>
@@ -26,9 +26,9 @@
             <tbody>
                 @forelse ($categories as $category)
                     <tr class="border-b hover:bg-gray-50">
-                        <td class="px-4 py-2 font-mono text-gray-600">{{ $category->id }}</td>
-                        <td class="px-4 py-2 font-medium text-gray-800">{{ $category->name }}</td>
-                        <td class="px-4 py-2 text-gray-600">{{ $category->description }}</td>
+                        <td data-label="ID" class="px-4 py-2 font-mono text-gray-600">{{ $category->id }}</td>
+                        <td data-label="Name" class="px-4 py-2 font-medium text-gray-800">{{ $category->name }}</td>
+                        <td data-label="Description" class="px-4 py-2 text-gray-600">{{ $category->description }}</td>
                         <td class="px-4 py-2 text-center whitespace-nowrap">
 
                             <!-- edit -->

@@ -22,3 +22,13 @@ if (canvas) {
         },
     });
 }
+
+// tombol hamburger di navbar (mobile)
+const menuButton = document.getElementById('menuButton');
+
+if (menuButton) {
+    menuButton.addEventListener('click', () => {
+        const isHidden = document.getElementById('mobileMenu').classList.toggle('hidden');
+        menuButton.setAttribute('aria-expanded', !isHidden);
+    });
+}

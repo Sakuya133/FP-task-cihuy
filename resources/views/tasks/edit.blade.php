@@ -22,7 +22,7 @@
             <textarea name="description" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-green-500">{{ old('description', $task->description) }}</textarea>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-bold mb-2">Priority</label>
                 <select name="priority" class="shadow border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500">
@@ -42,7 +42,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-bold mb-2">Due Date</label>
                 <input type="date" name="due_date" class="shadow border rounded w-full py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500" value="{{ old('due_date', $task->due_date) }}">

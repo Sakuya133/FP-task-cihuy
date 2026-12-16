@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container mx-auto mt-8 font-mono">
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
         <h1 class="text-3xl font-bold text-gray-800">Task List</h1>
         <div class="flex flex-wrap gap-2">
             {{-- PDF ikut filter yang aktif (query string) --}}
@@ -18,7 +18,7 @@
     {{-- cari, filter, dan urutkan --}}
     <form method="GET" action="{{ route('tasks.index') }}" class="flex flex-wrap items-end gap-3 mb-6">
         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search title or description..."
-               class="border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-400 w-64">
+               class="border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-400 w-full sm:w-64">
 
         <select name="status" class="border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-400">
             <option value="">All Status</option>
@@ -67,7 +67,7 @@
 
 
     <div class="bg-white rounded-lg shadow overflow-x-auto">
-        <table class="min-w-full table-auto border-collapse">
+        <table class="card-table min-w-full table-auto border-collapse">
             <thead class="bg-gray-200 text-gray-700">
                 <tr>
                     <th class="px-4 py-2 text-left">Title</th>
@@ -83,13 +83,13 @@
             <tbody>
                 @forelse($tasks as $task)
                     <tr class="border-b hover:bg-gray-50">
-                        <td class="px-4 py-2 font-medium text-gray-800">{{ $task->title }}</td>
-                        <td class="px-4 py-2">{{ ucfirst($task->priority) }}</td>
-                        <td class="px-4 py-2">{{ ucfirst(str_replace('_', ' ', $task->status)) }}</td>
-                        <td class="px-4 py-2">{{ $task->due_date ?? '-' }}</td>
-                        <td class="px-4 py-2">{{ $task->category->name ?? '-' }}</td>
-                        <td class="px-4 py-2">{{ $task->creator->name }}</td>
-                        <td class="px-4 py-2">{{ $task->assignedTo->name ?? '-' }}</td>
+                        <td data-label="Title" class="px-4 py-2 font-medium text-gray-800">{{ $task->title }}</td>
+                        <td data-label="Priority" class="px-4 py-2">{{ ucfirst($task->priority) }}</td>
+                        <td data-label="Status" class="px-4 py-2">{{ ucfirst(str_replace('_', ' ', $task->status)) }}</td>
+                        <td data-label="Due" class="px-4 py-2">{{ $task->due_date ?? '-' }}</td>
+                        <td data-label="Category" class="px-4 py-2">{{ $task->category->name ?? '-' }}</td>
+                        <td data-label="Creator" class="px-4 py-2">{{ $task->creator->name }}</td>
+                        <td data-label="Assigned To" class="px-4 py-2">{{ $task->assignedTo->name ?? '-' }}</td>
                         <td class="px-4 py-2 text-center">
                             <a href="{{ route('tasks.edit', $task->id) }}" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-semibold px-3 py-1 rounded-md mr-1">Edit</a>
 

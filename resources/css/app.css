@@ -20,3 +20,33 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* tabel jadi card di layar mobile */
+@media (max-width: 767px) {
+    .card-table thead {
+        display: none;
+    }
+
+    .card-table,
+    .card-table tbody,
+    .card-table tr,
+    .card-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .card-table tr {
+        border-bottom: 4px solid #e5e7eb;
+        padding: 8px 0;
+    }
+
+    .card-table td {
+        text-align: left;
+    }
+
+    /* nama kolom diambil dari atribut data-label */
+    .card-table td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-weight: bold;
+    }
+}
